@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\GenresController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TransactionsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -25,13 +26,20 @@ Route::apiResource('/books', BookController::class)->only(['index', 'show']);
 Route::apiResource('/genres', GenresController::class)->only(['index', 'show']);
 Route::apiResource('/authors', AuthorController::class)->only(['index', 'show']);
 
-// Hanya bisa diakses oleh admin
+     
 Route::middleware(['auth:api'])->group(function () {
+    // diakses customer
+    Route::apiResource('/transactions', TransactionsController::class)->only(['store', 'show']);
+    Route::post('/transactions/{id}', [TransactionsController::class, 'update']);
+
+    // Hanya bisa diakses oleh admin
     Route::middleware(['role:admin'])->group(function () {
         Route::apiResource('/books', BookController::class)->only(['store', 'update', 'destroy']);
         Route::apiResource('/genres', GenresController::class)->only(['store', 'update', 'destroy']);
         Route::apiResource('/authors', AuthorController::class)->only(['store', 'update', 'destroy']);
 
+        Route::apiResource('/transactions', TransactionsController::class)->only(['index', 'destroy']);
+
     });
     
-});
+}); 

@@ -22,7 +22,7 @@ class CheckRole
             if (!in_array($user->role, $roles)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Unauthorized'
+                    'message' => 'Akses ditolak'
                 ], 403);
             }  
             
@@ -30,7 +30,7 @@ class CheckRole
         } catch (JWTException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token is invalid or expired'
+                'message' => 'Belum Login atau Token tidak valid'
             ], 401);
 
         }
