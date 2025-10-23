@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $this->call([
+            UserSeeder::class,
             AuthorSeeder::class,
             GenreSeeder::class,
             BookSeeder::class,

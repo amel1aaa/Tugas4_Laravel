@@ -5,15 +5,33 @@ Log::info('routes/api.php loaded');
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\GenresController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-
+//Routes untuk user
 Route::get('/user', function (Request $request) {
     return $request->user();
-})->middleware('auth:sanctum');
+})->middleware('auth:api');
+
+// Auth
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:api');
 
 
-Route::apiResource('/books', BookController::class);
-Route::apiResource('/genres', GenresController::class);
-Route::apiResource('/authors', AuthorController::class);
+// Bisa diakses oleh customer tanpa login
+Route::apiResource('/books', BookController::class)->only(['index', 'show']);
+Route::apiResource('/genres', GenresController::class)->only(['index', 'show']);
+Route::apiResource('/authors', AuthorController::class)->only(['index', 'show']);
+
+// Hanya bisa diakses oleh admin
+Route::middleware(['auth:api'])->group(function () {
+    Route::middleware(['role:admin'])->group(function () {
+        Route::apiResource('/books', BookController::class)->only(['store', 'update', 'destroy']);
+        Route::apiResource('/genres', GenresController::class)->only(['store', 'update', 'destroy']);
+        Route::apiResource('/authors', AuthorController::class)->only(['store', 'update', 'destroy']);
+
+    });
+    
+});
